@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in · LexiLevel</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body data-page="login">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="auth">
+
+    <aside class="auth-aside">
+      <a class="logo" href="login.html">
+        <span class="logo-mark" aria-hidden="true"></span>LexiLevel
+      </a>
+
+      <div>
+        <h2>Find your English level, one word at a time.</h2>
+        <p>Take a short vocabulary and pronunciation test and see where you sit from A1 to C2.</p>
+      </div>
+
+      <ol data-ladder="3" data-ladder-class="on-teal"></ol>
+    </aside>
+
+    <main id="main" class="auth-main">
+      <div class="auth-card">
+        <a class="logo" href="login.html">
+          <span class="logo-mark" aria-hidden="true"></span>LexiLevel
+        </a>
+
+        <h1>Welcome back</h1>
+        <p class="muted">Log in to continue your test.</p>
+
+        <form id="login-form" novalidate>
+          <div class="alert error" id="form-msg" role="alert" hidden></div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input class="input" id="email" name="email" type="email" autocomplete="email" required>
+            <p class="field-error" id="email-error"></p>
+          </div>
+
+          <div class="field">
+            <label for="password">Password</label>
+            <input class="input" id="password" name="password" type="password" autocomplete="current-password" required>
+            <p class="field-error" id="password-error"></p>
+          </div>
+
+          <p style="text-align: right; margin-top: -.4rem;">
+            <a href="reset-password.html">Forgot your password?</a>
+          </p>
+
+          <button class="btn btn-primary btn-block" type="submit">Log in</button>
+        </form>
+
+        <p class="auth-foot">New here? <a href="register.html">Create an account</a></p>
+      </div>
+    </main>
+
+  </div>
+
+  <script src="js/common.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/login.js"></script>
+</body>
+
+</html>

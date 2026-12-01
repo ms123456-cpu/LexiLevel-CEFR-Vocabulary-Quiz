@@ -1,0 +1,52 @@
+/* LexiLevel – extra styles for the quiz, speaking and results pages (Teams 4/5).
+   Uses Team 2's design tokens from styles.css; nothing in styles.css is changed. */
+
+/* start screen */
+.start-card ul { padding-left: 1.2rem; margin: 0 0 1rem; }
+.start-card li { margin-bottom: .4rem; }
+.mode-grid { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); border: 0; padding: 0; margin: 0 0 1rem; }
+.mode { position: relative; display: block; cursor: pointer; }
+.mode input { position: absolute; opacity: 0; inset: 0; }
+.mode > span { display: block; padding: 1rem 1.1rem; border: 2px solid var(--line); border-radius: var(--r-md); background: #fff; height: 100%; }
+.mode > span strong { display: block; font-family: var(--font-head); }
+.mode > span small { color: var(--muted); }
+.mode:hover > span { border-color: var(--teal-mid); }
+.mode input:checked + span { border-color: var(--teal); background: var(--teal-50); }
+.mode input:focus-visible + span { outline: 3px solid var(--orange); outline-offset: 2px; }
+.btn-row { display: flex; gap: .75rem; flex-wrap: wrap; }
+.q-head { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+.q-text { font-size: clamp(1.2rem, 3vw, 1.6rem); }
+.ipa { font-family: "Noto Sans", "Segoe UI", system-ui, sans-serif; color: var(--muted); font-size: 1.1rem; }
+.accent-select { min-height: 40px; border: 1px solid var(--teal-light); border-radius: var(--r-sm); padding: 0 .6rem; background: #fff; color: var(--ink); font: inherit; }
+
+/* speaking */
+.rec { display: inline-flex; align-items: center; gap: .5rem; font-weight: 600; color: var(--bad); min-height: 1.6em; }
+.rec-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--bad); animation: blink 1s infinite; }
+@keyframes blink { 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .rec-dot { animation: none; } }
+.wave { display: block; width: min(100%, 320px); height: 56px; margin: .25rem auto; border-radius: var(--r-sm); background: var(--bg-soft); }
+.privacy-box { background: var(--bg-soft); border-radius: var(--r-md); padding: 1rem 1.1rem; text-align: left; }
+.privacy-box ul { margin: .4rem 0 0; padding-left: 1.2rem; }
+.fb-label.correct { background: var(--ok-50); color: var(--ok); }
+.fb-label.close { background: var(--orange-50); color: var(--orange-dark); }
+.fb-label.incorrect { background: var(--bad-50); color: var(--bad); }
+.tries { color: var(--muted); font-size: .9rem; }
+
+/* results */
+.note { color: var(--muted); font-size: .9rem; }
+.sep-note { font-size: .9rem; color: var(--muted); margin: .6rem 0 0; }
+.table-wrap { overflow-x: auto; }
+table.missed { width: 100%; border-collapse: collapse; font-size: .95rem; }
+table.missed th, table.missed td { text-align: left; padding: .55rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.missed th { font-family: var(--font-head); font-size: .85rem; color: var(--muted); }
+.ok-text { color: var(--ok); font-weight: 600; }
+.bad-text { color: var(--bad); }
+.tips { padding-left: 1.2rem; margin: 0; }
+.tips li { margin-bottom: .5rem; }
+.pron-group { margin-top: .5rem; }
+
+@media print {
+  .site-header, .skip-link, .no-print, #toast { display: none !important; }
+  .card { box-shadow: none; border: 1px solid #999; break-inside: avoid; }
+  body { color: #000; }
+}

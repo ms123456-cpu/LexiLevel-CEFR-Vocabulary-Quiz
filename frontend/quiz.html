@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vocabulary quiz · LexiLevel</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/quiz-extra.css">
+</head>
+
+<body data-page="quiz">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+
+  <main id="main" class="page container quiz">
+
+    <!-- FR11: start screen with instructions, duration and mode choice -->
+    <section id="start" class="card start-card" aria-labelledby="start-h">
+      <h1 id="start-h">Vocabulary and pronunciation test</h1>
+      <p class="muted">Find out your English vocabulary level on the CEFR scale (A1 to C2).</p>
+
+      <h2>How it works</h2>
+      <ul>
+        <li>Answer multiple-choice questions, one at a time. Choose the best meaning, or the word that fits the sentence.</li>
+        <li>The whole test takes about <strong>10 to 15 minutes</strong>. There is no time limit on each question.</li>
+        <li>Not sure? Press <strong>"I don't know"</strong>. It costs nothing, while a wrong guess loses a little (guessing correction).</li>
+        <li>After the questions there is a short <strong>speaking test</strong> (12 words). You need a microphone for it, but you can skip it.</li>
+        <li>Your result is an <strong>approximate estimate</strong> (give or take one level), not an official certificate.</li>
+      </ul>
+
+      <h2 id="mode-h">Choose a mode</h2>
+      <fieldset class="mode-grid" aria-labelledby="mode-h">
+        <legend class="sr-only">Quiz mode</legend>
+        <label class="mode">
+          <input type="radio" name="mode" value="fixed" checked>
+          <span><strong>Fixed</strong><small>36 questions, 6 from each level. Same kind of test for everyone.</small></span>
+        </label>
+        <label class="mode">
+          <input type="radio" name="mode" value="adaptive">
+          <span><strong>Adaptive</strong><small>Up to 30 questions. Starts at B1 and moves up or down with your answers.</small></span>
+        </label>
+      </fieldset>
+
+      <div id="start-msg" class="alert error" role="alert" hidden></div>
+      <div class="btn-row">
+        <button class="btn btn-primary btn-lg" id="start-btn" type="button">Start quiz</button>
+        <a class="btn btn-ghost btn-lg" href="dashboard.html">Back to dashboard</a>
+      </div>
+    </section>
+
+    <!-- FR14: one question at a time -->
+    <div id="quiz-body" hidden>
+
+      <div class="quiz-top">
+        <span id="qCount" aria-live="polite">Question 1</span>
+        <span class="badge orange" id="qLevel">Level A1</span>
+      </div>
+
+      <div class="progress" id="progress" role="progressbar" aria-label="Quiz progress"
+           aria-valuemin="0" aria-valuemax="36" aria-valuenow="1">
+        <span style="width: 3%;"></span>
+      </div>
+
+      <section class="card stack" style="margin-top: 1.25rem;" aria-label="Question">
+
+        <!-- Listen / IPA only when the word is already printed in the question (shown by quiz.js) -->
+        <div class="q-head" id="listen-row" hidden>
+          <button class="btn-icon btn" id="listen" type="button" aria-label="Listen to the word">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/>
+            </svg>
+          </button>
+          <button class="btn btn-ghost" id="slow" type="button" aria-label="Listen slowly">Slow</button>
+          <span class="ipa" id="ipa"></span>
+          <label class="sr-only" for="accent">Accent</label>
+          <select class="accent-select" id="accent">
+            <option value="en-US">US accent</option>
+            <option value="en-GB">UK accent</option>
+          </select>
+        </div>
+
+        <h1 class="q-text" id="qText"></h1>
+
+        <fieldset class="options" id="options">
+          <legend class="sr-only">Choose one answer</legend>
+        </fieldset>
+
+      </section>
+
+      <div id="q-msg" class="alert error" role="alert" hidden style="margin-top: 1rem;"></div>
+
+      <div class="actions">
+        <button class="btn btn-ghost" id="dk" type="button">I don't know</button>
+        <button class="btn btn-primary" id="next" type="button" disabled>Next</button>
+      </div>
+
+      <p class="hint">Keyboard: 1–4 to choose, 0 for "I don't know", Enter to continue, L to listen.</p>
+
+    </div>
+
+  </main>
+
+  <script src="js/common.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/guard.js"></script>
+  <script src="js/quiz-engine.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/quiz.js"></script>
+</body>
+
+</html>

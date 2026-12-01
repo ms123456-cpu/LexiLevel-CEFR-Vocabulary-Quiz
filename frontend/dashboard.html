@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard · LexiLevel</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body data-page="dashboard">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+
+  <main id="main" class="page container stack">
+
+    <section class="card grid hero">
+      <div class="stack">
+        <h1 id="hello">Ready to find your level?</h1>
+        <p class="muted">
+          The test has two parts: a 30-question vocabulary quiz (about 10 minutes) and a short speaking check.
+          You'll get a CEFR level from A1 to C2 at the end.
+        </p>
+        <div class="row">
+          <a class="btn btn-primary btn-lg" href="quiz.html">Start test</a>
+        </div>
+      </div>
+
+      <div>
+        <ol data-ladder="none"></ol>
+        <p class="muted" style="margin: .75rem 0 0; text-align: center;">
+          Take the test to place yourself on the ladder.
+        </p>
+      </div>
+    </section>
+
+    <section aria-labelledby="how">
+      <h2 id="how">What happens in the test</h2>
+      <div class="grid cols-3">
+        <div class="card soft">
+          <h3>1. Vocabulary quiz</h3>
+          <p class="muted" style="margin: 0;">
+            Five multiple-choice questions at each level, starting at A1. Press the speaker button to hear any word.
+          </p>
+        </div>
+        <div class="card soft">
+          <h3>2. Speaking test</h3>
+          <p class="muted" style="margin: 0;">
+            Say six words out loud. You'll need a microphone and a browser that supports speech recognition.
+          </p>
+        </div>
+        <div class="card soft">
+          <h3>3. Your results</h3>
+          <p class="muted" style="margin: 0;">
+            See your CEFR level, scores for each level, and how your pronunciation did.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="rec">
+      <div class="row between">
+        <h2 id="rec" style="margin: 0;">Recent attempts</h2>
+        <a href="history.html">See all</a>
+      </div>
+      <div id="recent">
+        <p class="empty">No attempts yet. Your first result will show up here.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="js/common.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/attempts-view.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+
+</html>

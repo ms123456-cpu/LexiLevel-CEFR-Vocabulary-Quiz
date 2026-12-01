@@ -1,0 +1,416 @@
+[
+ {
+  "id": "TC-01",
+  "fr": "FR1",
+  "title": "Register with valid email and strong password",
+  "steps": "POST /api/auth/register {ayesha.t3@example.com, Str0ng!Pass#1, privacy_ack}",
+  "expected": "201 Created; session cookie set",
+  "actual": "201; cookie=True",
+  "status": "Pass"
+ },
+ {
+  "id": "TC-02",
+  "fr": "FR2",
+  "title": "Reject invalid email format",
+  "steps": "Register with email 'ayesha@@mail'",
+  "expected": "422 with field error on email",
+  "actual": "422; Enter a valid email address (e.g. name@example.com).",
+  "status": "Pass"
+ },
+ {
+  "id": "TC-03",
+  "fr": "FR2",
+  "title": "Reject short password",
+  "steps": "Register with password 'Ab1!' (4 chars)",
+  "expected": "422 'at least 10 characters'",
+  "actual": "422; Password must be at least 10 characters.",
+  "status": "Pass"
+ },
+ {
+  "id": "TC-04",
+  "fr": "FR2",
+  "title": "Reject weak password (one character class)",
+  "steps": "Register with 'abcdefghijkl'",
+  "expected": "422 'at least 3 of: lowercase, uppercase, digit, symbol'",
+  "actual": "422; Password must use at least 3 of: lowercase, uppercase, digit, symbol.",
+  "status": "Pass"
+ },
+ {
+  "id": "TC-05",
+  "fr": "FR2",
+  "title": "Reject common password",
+  "steps": "Register with 'Password123'",
+  "expected": "422 'too common'",
+  "actual": "422; This password is too common. Choose a different one.",
+  "status": "Pass"
+ },
+ {
+  "id": "TC-06",
+  "fr": "FR2",
+  "title": "Reject duplicate account (case-insensitive)",
+  "steps": "Register AYESHA.T3@EXAMPLE.COM again",
+  "expected": "409 'already exists'",
+  "actual": "409; An account with this email already exists. Log in or reset your password.",
+  "status": "Pass"
+ },
+ {
+  "id": "TC-07",
+  "fr": "FR2",
+  "title": "Require privacy notice consent",
+  "steps": "Register with privacy_ack=false",
+  "expected": "422 field error privacy_ack",
+  "actual": "422; Please accept the privacy notice to continue.",
+  "status": "Pass"
+ },
+ {
+  "id": "TC-08",
+  "fr": "FR3",
+  "title": "Password stored as salted Argon2id hash",
+  "steps": "Inspect users.password_hash in DB",
+  "expected": "Value starts with $argon2id$, plaintext absent",
+  "actual": "$argon2id$v=19$m=19456,t=2,p=1$Ph+RIC3ZO...",
+  "status": "Pass"
+ },
+ {
+  "id": "TC-09",
+  "fr": "FR3",
+  "title": "Unique salt per user",
+  "steps": "Two users register with the same password; compare hashes",
+  "expected": "Hashes differ",
+  "actual": "hashes differ = True",
+  "status": "Pass"
+ },
+ {
+  "id": "TC-10",
+  "fr": "FR4",
+  "title": "Login issues secure HTTP-only session cookie",
+  "steps": "POST /api/auth/login with valid creds",
+  "expected": "200; cookie has HttpOnly, Secure, SameSite=Strict",
+  "actual": "200; HttpOnly+Secure+SameSite=Strict=True",
+  "status": "Pass"
+ },
+ {
+  "id": "TC-11",
+  "fr": "FR4",
+  "title": "Wrong password gives generic error",
+  "steps": "Login with wrong password",
+  "expected": "401 'Invalid email or password.'",
+  "actual": "401; Invalid email or password.",
+  "status": "Pass"
+ },
+ {
+  "id": "TC-12",
+  "fr": "FR4",
+  "title": "Unknown email gives the same generic error (no enumeration)",
+  "steps": "Login nobody@example.com",
+  "expected": "401 identical message to TC-11",
+  "actual": "401; Invalid email or password.",
+  "status": "Pass"
+ },
+ {
+  "id": "TC-13",
+  "fr": "FR4",
+  "title": "Session expires after 30 min idle",
+  "steps": "Age session last_seen 31 min, call /api/auth/me",
+  "expected": "401 not_authenticated",
+  "actual": "401 after 31 min idle",
+  "status": "Pass"
+ },
+ {
+  "id": "TC-14",
+  "fr": "FR5",
+  "title": "Results endpoint requires login",
+  "steps": "GET /api/attempts without cookie",
+  "expected": "401",
+  "actual": "401",
+  "status": "Pass"
+ },
+ {
+  "id": "TC-15",
+  "fr": "FR5",
+  "title": "Save attempt; server grades answers",
+  "steps": "POST /api/attempts (10 items, 6 correct) with CSRF token",
+  "expected": "201; correct=6 computed server-side",
+  "actual": "201; correct=6; level=B1",
+  "status": "Pass"
+ },
+ {
+  "id": "TC-16",
+  "fr": "FR5",
+  "title": "Client cannot inject its own score",
+  "steps": "POST attempt with extra field correct_items=10",
+  "expected": "Server ignores it; correct reflects real answers",
+  "actual": "201; correct=6",
+  "status": "Pass"
+ },
+ {
+  "id": "TC-17",
+  "fr": "FR5",
+  "title": "User B cannot read User A's attempt (IDOR)",
+  "steps": "Bilal requests /api/attempts/<Ayesha's id>",
+  "expected": "404; Bilal's history is empty",
+  "actual": "404; Bilal history count=0",
+  "status": "Pass"
+ },
+ {
+  "id": "TC-18",
+  "fr": "FR5",
+  "title": "State-changing request without CSRF token rejected",
+  "steps": "POST /api/attempts with no X-CSRF-Token",
+  "expected": "403 csrf_failed",
+  "actual": "403",
+  "status": "Pass"
+ },
+ {
+  "id": "TC-19",
+  "fr": "FR5/NFR",
+  "title": "SQL injection in login is harmless",
+  "steps": "Login email: ' OR '1'='1' --",
+  "expected": "401 (parameterised query, no bypass)",
+  "actual": "401",
+  "status": "Pass"
+ },
+ {
+  "id": "TC-20",
+  "fr": "FR5/NFR",
+  "title": "Unknown / forged item_id rejected",
+  "steps": "POST attempt with item_id \"<script>\"",
+  "expected": "422 validation_failed",
+  "actual": "422",
+  "status": "Pass"
+ },
+ {
+  "id": "TC-21",
+  "fr": "FR6",
+  "title": "Lockout after 5 failed logins",
+  "steps": "5 wrong passwords, then the correct one",
+  "expected": "6th attempt 429 with Retry-After: 900 s",
+  "actual": "5 fails=[401, 401, 401, 401, 401]; 6th (correct pw)=429, Retry-After=900",
+  "status": "Pass"
+ },
+ {
+  "id": "TC-22",
+  "fr": "FR7",
+  "title": "Logout invalidates session server-side",
+  "steps": "Logout, then replay the old cookie",
+  "expected": "200 then 401",
+  "actual": "logout 200; replay old cookie -> 401",
+  "status": "Pass"
+ },
+ {
+  "id": "TC-23",
+  "fr": "FR8",
+  "title": "Password reset by emailed single-use link",
+  "steps": "Request reset, confirm, reuse token, check sessions",
+  "expected": "202 generic; 200; reuse 400; old sessions 401; new pw login 200",
+  "actual": "request 202 (same msg for unknown=True); confirm 200; reuse 400; old session 401; new login 200",
+  "status": "Pass"
+ },
+ {
+  "id": "TC-24",
+  "fr": "FR8",
+  "title": "Expired reset link rejected",
+  "steps": "Set token expiry in the past, then confirm",
+  "expected": "400 invalid_token",
+  "actual": "400",
+  "status": "Pass"
+ },
+ {
+  "id": "TC-25",
+  "fr": "FR9",
+  "title": "User views own history",
+  "steps": "GET /api/attempts as Ayesha",
+  "expected": "200; list of her attempts only",
+  "actual": "200; attempts=2",
+  "status": "Pass"
+ },
+ {
+  "id": "TC-26",
+  "fr": "FR9",
+  "title": "Export history as CSV",
+  "steps": "GET /api/attempts/export.csv",
+  "expected": "200 text/csv with header row",
+  "actual": "200; text/csv; charset=utf-8; first line: date,mode,total_items,correct_items,cefr_estimate,pronunciation_score",
+  "status": "Pass"
+ },
+ {
+  "id": "TC-27",
+  "fr": "FR9",
+  "title": "Delete account removes all associated data",
+  "steps": "DELETE /api/account (wrong pw first, then correct)",
+  "expected": "401 then 200; zero rows left in any table",
+  "actual": "wrong pw 401; delete 200; leftover rows {'users': 0, 'quiz_attempts': 0, 'item_responses': 0, 'sessions': 0, 'quiz_runs': 0}",
+  "status": "Pass"
+ },
+ {
+  "id": "TC-28",
+  "fr": "FR10",
+  "title": "Plain-HTTP API call refused",
+  "steps": "POST /api/auth/login over http://",
+  "expected": "400 https_required",
+  "actual": "400",
+  "status": "Pass"
+ },
+ {
+  "id": "TC-29",
+  "fr": "FR10",
+  "title": "Plain-HTTP page request redirected to HTTPS",
+  "steps": "GET http://localhost/api/auth/me",
+  "expected": "301 to https://",
+  "actual": "301 -> https://localhost/api/auth/me",
+  "status": "Pass"
+ },
+ {
+  "id": "TC-30",
+  "fr": "FR10/NFR",
+  "title": "Security headers present (HSTS, CSP, nosniff, DENY)",
+  "steps": "Inspect any HTTPS response",
+  "expected": "All four headers set",
+  "actual": "Strict-Transport-Security, Content-Security-Policy, X-Content-Type-Options, X-Frame-Options",
+  "status": "Pass"
+ },
+ {
+  "id": "TC-31",
+  "fr": "FR5/FR22",
+  "title": "Pronunciation outcome graded on server, client label ignored",
+  "steps": "Send transcript 'banana' for target 'eat' labelled correct; 'drink' labelled incorrect; 'admired'; empty",
+  "expected": "Stored: incorrect, correct, close, no_speech; score 37.5",
+  "actual": "stored outcomes ['incorrect', 'correct', 'close', 'no_speech']; score 37.5",
+  "status": "Pass"
+ },
+ {
+  "id": "TC-32",
+  "fr": "FR12",
+  "title": "Question delivery sends no answers",
+  "steps": "GET /api/quiz/items?per_level=5 (and without login)",
+  "expected": "200; 30 items, 5 per level; no answer/word/IPA/audio fields; 401 without login",
+  "actual": "200; 30 items {'A1': 5, 'A2': 5, 'B1': 5, 'B2': 5, 'C1': 5, 'C2': 5}; answer/word fields leaked=[]; no login -> 401",
+  "status": "Pass"
+ },
+ {
+  "id": "TC-33",
+  "fr": "FR8",
+  "title": "Reset e-mail sent through SMTP with STARTTLS",
+  "steps": "Configure SMTP_HOST, request reset (SMTP server mocked)",
+  "expected": "202; connect, STARTTLS, login, message with reset link sent to the user",
+  "actual": "202; SMTP calls [('connect', 'smtp.example.com', 587), ('starttls',), ('login', 'apikey'), ('send', 'pron.t3@example.com', 'Reset your CEFR Quiz password', True)]",
+  "status": "Pass"
+ },
+ {
+  "id": "TC-34",
+  "fr": "FR2/FR5/NFR",
+  "title": "Malformed JSON types never cause HTTP 500",
+  "steps": "Send lists/strings/ints where objects or strings expected",
+  "expected": "422 or 401 for every case; no 500",
+  "actual": "codes=[422, 422, 422, 422, 422, 401, 422]; non-int tries -> 201",
+  "status": "Pass"
+ },
+ {
+  "id": "TC-35",
+  "fr": "FR5/FR16",
+  "title": "Repeating one correct item to inflate the score is rejected",
+  "steps": "POST attempt with the same item_id 50 times",
+  "expected": "422 Duplicate item_id",
+  "actual": "422",
+  "status": "Pass"
+ },
+ {
+  "id": "TC-36",
+  "fr": "NFR",
+  "title": "Oversized request body rejected",
+  "steps": "POST 400 KB JSON body",
+  "expected": "413",
+  "actual": "413",
+  "status": "Pass"
+ },
+ {
+  "id": "TC-37",
+  "fr": "NFR",
+  "title": "Client start time sanitised (no script text, not in the future)",
+  "steps": "Send started_at='<script>..' and a year-2999 date",
+  "expected": "Stored value is a valid, non-future timestamp",
+  "actual": "stored ['2026-11-23 06:38:06', '2026-11-23 06:38:06']",
+  "status": "Pass"
+ },
+ {
+  "id": "TC-38",
+  "fr": "FR6/FR8",
+  "title": "Completed password reset lifts the failed-login lockout",
+  "steps": "Lock account, reset password, log in",
+  "expected": "200 (user is not stuck locked out after proving e-mail ownership)",
+  "actual": "login after reset -> 200",
+  "status": "Pass"
+ },
+ {
+  "id": "TC-39",
+  "fr": "NFR",
+  "title": "Retrying a save after a network loss does not create a duplicate attempt",
+  "steps": "POST the same attempt twice with the same client_request_id",
+  "expected": "201 then 200 with the same attempt id; one history row",
+  "actual": "first 201, retry 200, same id=True, saved rows=1, bad id -> 422",
+  "status": "Pass"
+ },
+ {
+  "id": "TC-40",
+  "fr": "FR26/FR24",
+  "title": "Results include missed words with correct answers, per-level accuracy and pronunciation words",
+  "steps": "Save an attempt with 1 correct, 1 wrong, 1 'I don't know' and one near-miss spoken word; read the response and the detail",
+  "expected": "missed_items list correct option and text; per_level counts; pronunciation lists word, heard text, outcome; login required",
+  "actual": "missed=['A2-001', 'B1-001']; correct answers shown; pron word='eat' outcome=incorrect; same in detail; anon=401",
+  "status": "Pass"
+ },
+ {
+  "id": "TC-41",
+  "fr": "FR17/NFR",
+  "title": "CSP lets audio, the pages' styles and fonts load but still blocks inline scripts",
+  "steps": "Read the Content-Security-Policy header",
+  "expected": "media-src allows the audio host; script-src is 'self' only (no inline scripts); styles may use the pages' CSS and Google Fonts",
+  "actual": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self' https://translate.google.com; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+  "status": "Pass"
+ },
+ {
+  "id": "TC-42",
+  "fr": "FR5/FR16",
+  "title": "Only questions the server issued for this quiz are accepted",
+  "steps": "Get a quiz; submit an item answered on an earlier result screen; submit without quiz_token; submit with another user's token; then submit the issued items",
+  "expected": "422, 422, 422, then 201",
+  "actual": "earlier-seen item 422; no quiz_token 422; other user's token 422; issued items 201",
+  "status": "Pass"
+ },
+ {
+  "id": "TC-43",
+  "fr": "FR5/FR16",
+  "title": "A quiz can be submitted only once",
+  "steps": "Submit an issued quiz twice; ask for words for the used quiz",
+  "expected": "201, then 422, and 422",
+  "actual": "first 201; same quiz again 422; words for used quiz 422",
+  "status": "Pass"
+ },
+ {
+  "id": "TC-44",
+  "fr": "FR4/NFR",
+  "title": "Front-end pages served by the same server; word-bank JSON (with answers) never served",
+  "steps": "Put pages, CSS and data/A1.json in the frontend folder; request each, plus /app.py, ../ and an unknown /api path",
+  "expected": "Pages and CSS 200; data/*.json, code files, ../ and unknown API paths 404; login cookie works",
+  "actual": "{'/': 200, '/login.html': 200, '/css/styles.css': 200, '/data/A1.json': 404, '/app.py': 404, '/../app.py': 404, '/api/nothing': 404}; login works from the same site=True",
+  "status": "Pass"
+ },
+ {
+  "id": "TC-45",
+  "fr": "FR5/FR17",
+  "title": "Listen button data only when the word is already printed in the question",
+  "steps": "Fetch 360 questions; compare each question's listen data with whether the word appears in the question text",
+  "expected": "Definition questions carry word, IPA and audio; fill-in-the-blank questions carry none",
+  "actual": "Listen data on 304 questions; 56 fill-in-the-blank questions checked; wrong=[]",
+  "status": "Pass"
+ },
+ {
+  "id": "TC-46",
+  "fr": "FR8",
+  "title": "Reset e-mail links to the front end's reset page",
+  "steps": "Request a reset; read the link in the e-mail",
+  "expected": "Link opens reset-password.html with the token",
+  "actual": "https://cefr-quiz.example.edu/reset-password.html?token=…",
+  "status": "Pass"
+ }
+]

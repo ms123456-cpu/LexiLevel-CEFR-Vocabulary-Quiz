@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Speaking test · LexiLevel</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/quiz-extra.css">
+</head>
+
+<body data-page="speaking">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+
+  <main id="main" class="page container">
+    <div class="speak-card stack">
+
+      <!-- FR19: explain microphone use, ask for permission, offer a route without a microphone -->
+      <section id="intro" class="card stack" aria-labelledby="intro-h">
+        <h1 id="intro-h" style="font-size: 1.6rem;">Speaking test</h1>
+        <p>You will see 12 words. Listen to each one, then say it out loud. We check whether the speech recogniser understood you.</p>
+
+        <div class="privacy-box">
+          <strong>About your microphone and voice</strong>
+          <ul>
+            <li>Your browser will ask to use the microphone. We only use it while you press the microphone button (5 seconds at most).</li>
+            <li>The browser turns your speech into text. In Chrome and Edge this may send your voice to Google or Microsoft servers.</li>
+            <li>LexiLevel <strong>does not record or store your voice</strong>. Only the recognised text is saved with your result.</li>
+            <li>This is a quick check of whether your word is understood. It is not a full pronunciation assessment.</li>
+          </ul>
+        </div>
+
+        <div id="intro-msg" class="alert warn" role="alert" hidden></div>
+        <div class="btn-row" style="justify-content: center;">
+          <button class="btn btn-primary btn-lg" id="allow" type="button">Allow microphone and start</button>
+          <button class="btn btn-ghost btn-lg" id="skip-intro" type="button">No microphone? Skip the speaking test</button>
+        </div>
+      </section>
+
+      <!-- FR20-FR23: the speaking test itself -->
+      <div id="test" class="stack" hidden>
+
+        <div class="row between">
+          <span id="count" aria-live="polite" style="font-weight: 500;">Word 1 of 12</span>
+          <span class="badge orange" id="level">Level A1</span>
+        </div>
+
+        <div class="progress" id="progress" role="progressbar" aria-label="Speaking progress"
+             aria-valuemin="0" aria-valuemax="12" aria-valuenow="1">
+          <span style="width: 0%;"></span>
+        </div>
+
+        <section class="card">
+          <p class="muted" style="margin: 0;">Say this word out loud</p>
+
+          <div class="speak-word" id="word"></div>
+
+          <div class="row" style="justify-content: center;">
+            <span class="ipa" id="ipa"></span>
+            <button class="btn btn-ghost" id="listen" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/>
+              </svg>
+              Listen
+            </button>
+            <button class="btn btn-ghost" id="slow" type="button">Slow</button>
+            <label class="sr-only" for="accent">Accent</label>
+            <select class="accent-select" id="accent">
+              <option value="en-US">US accent</option>
+              <option value="en-GB">UK accent</option>
+            </select>
+          </div>
+
+          <button class="mic" id="mic" type="button" aria-label="Start recording">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V22h2v-3.1A7 7 0 0 0 19 12h-2z"/>
+            </svg>
+          </button>
+
+          <div class="rec" id="rec" role="status" aria-live="polite"></div>
+          <canvas class="wave" id="wave" width="320" height="56" aria-hidden="true" hidden></canvas>
+
+          <p class="status" id="status" aria-live="polite">Press the microphone, then say the word.</p>
+
+          <div class="feedback" id="feedback" hidden>
+            <p class="muted" style="margin: 0;">
+              Target: <strong id="target" style="color: var(--ink);"></strong>
+              &nbsp;·&nbsp; You said: <strong id="said" style="color: var(--ink);"></strong>
+            </p>
+            <div class="row between" style="margin: .5rem 0;">
+              <span class="score-pill" id="score"></span>
+              <span class="badge fb-label" id="label"></span>
+            </div>
+            <div class="meter orange" id="meter" aria-hidden="true"><span style="width: 0%;"></span></div>
+            <p class="tries" id="tries" style="margin: .6rem 0 0;"></p>
+          </div>
+
+          <div class="btn-row" style="justify-content: center; margin-top: 1rem;">
+            <button class="btn btn-ghost" id="retry" type="button" hidden>Try again</button>
+            <button class="btn btn-ghost" id="skip-word" type="button">Skip this word</button>
+            <button class="btn btn-primary" id="next" type="button" hidden>Next word</button>
+          </div>
+        </section>
+
+        <div class="row between">
+          <button class="btn btn-ghost" id="skip-test" type="button">Skip the rest of the speaking test</button>
+        </div>
+      </div>
+
+      <!-- saving the attempt (FR27) -->
+      <section id="saving" class="card stack" hidden aria-live="polite">
+        <h1 style="font-size: 1.4rem;" id="saving-h">Saving your results…</h1>
+        <div id="saving-msg" class="alert error" role="alert" hidden></div>
+        <div class="btn-row" id="saving-actions" hidden>
+          <button class="btn btn-primary" id="save-retry" type="button">Try saving again</button>
+          <a class="btn btn-ghost" href="quiz.html">Start a new quiz</a>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script src="js/common.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/guard.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/pronunciation.js"></script>
+  <script src="js/speaking.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,92 @@
+TC-01   PASS  Register with valid email and strong password  ->  201; cookie=True
+TC-02   PASS  Reject invalid email format  ->  422; Enter a valid email address (e.g. name@example.com).
+TC-03   PASS  Reject short password  ->  422; Password must be at least 10 characters.
+TC-04   PASS  Reject weak password (one character class)  ->  422; Password must use at least 3 of: lowercase, uppercase, digit, symbol.
+TC-05   PASS  Reject common password  ->  422; This password is too common. Choose a different one.
+TC-06   PASS  Reject duplicate account (case-insensitive)  ->  409; An account with this email already exists. Log in or reset your password.
+TC-07   PASS  Require privacy notice consent  ->  422; Please accept the privacy notice to continue.
+TC-08   PASS  Password stored as salted Argon2id hash  ->  $argon2id$v=19$m=19456,t=2,p=1$qAk+3jL9L...
+TC-09   PASS  Unique salt per user  ->  hashes differ = True
+TC-10   PASS  Login issues secure HTTP-only session cookie  ->  200; HttpOnly+Secure+SameSite=Strict=True
+TC-11   PASS  Wrong password gives generic error  ->  401; Invalid email or password.
+TC-12   PASS  Unknown email gives the same generic error (no enumeration)  ->  401; Invalid email or password.
+TC-13   PASS  Session expires after 30 min idle  ->  401 after 31 min idle
+TC-14   PASS  Results endpoint requires login  ->  401
+TC-15   PASS  Save attempt; server grades answers  ->  201; correct=6; level=B1
+TC-16   PASS  Client cannot inject its own score  ->  201; correct=6
+TC-17   PASS  User B cannot read User A's attempt (IDOR)  ->  404; Bilal history count=0
+TC-18   PASS  State-changing request without CSRF token rejected  ->  403
+TC-19   PASS  SQL injection in login is harmless  ->  401
+TC-20   PASS  Unknown / forged item_id rejected  ->  422
+TC-21   PASS  Lockout after 5 failed logins  ->  5 fails=[401, 401, 401, 401, 401]; 6th (correct pw)=429, Retry-After=900
+TC-22   PASS  Logout invalidates session server-side  ->  logout 200; replay old cookie -> 401
+
+[DEV MODE - e-mail not sent, SMTP_HOST not set]
+To: bilal.t3@example.com
+Subject: Reset your CEFR Quiz password
+Someone asked to reset the password for this account.
+
+Open this link within 30 minutes to choose a new password:
+https://cefr-quiz.example.edu/reset-password.html?token=3gDlYuEJPdBX-z3lEycTqMAXStwGwuuKLeoDRq0U1-o
+
+The link works once. If you did not ask for this, ignore this e-mail.
+
+TC-23   PASS  Password reset by emailed single-use link  ->  request 202 (same msg for unknown=True); confirm 200; reuse 400; old session 401; new login 200
+
+[DEV MODE - e-mail not sent, SMTP_HOST not set]
+To: ayesha.t3@example.com
+Subject: Reset your CEFR Quiz password
+Someone asked to reset the password for this account.
+
+Open this link within 30 minutes to choose a new password:
+https://cefr-quiz.example.edu/reset-password.html?token=Ufm0_U-wiPmhmN04p2KYiLHSgMkdd4CO-9YrfliMwkQ
+
+The link works once. If you did not ask for this, ignore this e-mail.
+
+TC-24   PASS  Expired reset link rejected  ->  400
+TC-25   PASS  User views own history  ->  200; attempts=2
+TC-26   PASS  Export history as CSV  ->  200; text/csv; charset=utf-8; first line: date,mode,total_items,correct_items,cefr_estimate,pronunciation_score
+TC-27   PASS  Delete account removes all associated data  ->  wrong pw 401; delete 200; leftover rows {'users': 0, 'quiz_attempts': 0, 'item_responses': 0, 'sessions': 0, 'quiz_runs': 0}
+TC-28   PASS  Plain-HTTP API call refused  ->  400
+TC-29   PASS  Plain-HTTP page request redirected to HTTPS  ->  301 -> https://localhost/api/auth/me
+TC-30   PASS  Security headers present (HSTS, CSP, nosniff, DENY)  ->  Strict-Transport-Security, Content-Security-Policy, X-Content-Type-Options, X-Frame-Options
+TC-31   PASS  Pronunciation outcome graded on server, client label ignored  ->  stored outcomes ['incorrect', 'correct', 'close', 'no_speech']; score 37.5
+TC-32   PASS  Question delivery sends no answers  ->  200; 30 items {'A1': 5, 'A2': 5, 'B1': 5, 'B2': 5, 'C1': 5, 'C2': 5}; answer/word fields leaked=[]; no login -> 401
+TC-33   PASS  Reset e-mail sent through SMTP with STARTTLS  ->  202; SMTP calls [('connect', 'smtp.example.com', 587), ('starttls',), ('login', 'apikey'), ('send', 'pron.t3@example.com', 'Reset your CEFR Quiz password', True)]
+TC-34   PASS  Malformed JSON types never cause HTTP 500  ->  codes=[422, 422, 422, 422, 422, 401, 422]; non-int tries -> 201
+TC-35   PASS  Repeating one correct item to inflate the score is rejected  ->  422
+TC-36   PASS  Oversized request body rejected  ->  413
+TC-37   PASS  Client start time sanitised (no script text, not in the future)  ->  stored ['2026-11-13 07:48:19', '2026-11-13 07:48:19']
+
+[DEV MODE - e-mail not sent, SMTP_HOST not set]
+To: unlock.t3@example.com
+Subject: Reset your CEFR Quiz password
+Someone asked to reset the password for this account.
+
+Open this link within 30 minutes to choose a new password:
+https://cefr-quiz.example.edu/reset-password.html?token=u4h5MOvJgregCVGxT6mRhxYjJjMo24DpvqHf89D_1JU
+
+The link works once. If you did not ask for this, ignore this e-mail.
+
+TC-38   PASS  Completed password reset lifts the failed-login lockout  ->  login after reset -> 200
+TC-39   PASS  Retrying a save after a network loss does not create a duplicate attempt  ->  first 201, retry 200, same id=True, saved rows=1, bad id -> 422
+TC-40   PASS  Results include missed words with correct answers, per-level accuracy and pronunciation words  ->  missed=['A2-001', 'B1-001']; correct answers shown; pron word='eat' outcome=close; same in detail; anon=401
+TC-41   PASS  CSP lets audio, the pages' styles and fonts load but still blocks inline scripts  ->  default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self' https://translate.google.com; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+TC-42   PASS  Only questions the server issued for this quiz are accepted  ->  earlier-seen item 422; no quiz_token 422; other user's token 422; issued items 201
+TC-43   PASS  A quiz can be submitted only once  ->  first 201; same quiz again 422; words for used quiz 422
+TC-44   PASS  Front-end pages served by the same server; word-bank JSON (with answers) never served  ->  {'/': 200, '/login.html': 200, '/css/styles.css': 200, '/data/A1.json': 404, '/app.py': 404, '/../app.py': 404, '/api/nothing': 404}; login works from the same site=True
+TC-45   PASS  Listen button data only when the word is already printed in the question  ->  Listen data on 306 questions; 54 fill-in-the-blank questions checked; wrong=[]
+
+[DEV MODE - e-mail not sent, SMTP_HOST not set]
+To: fe.t3@example.com
+Subject: Reset your CEFR Quiz password
+Someone asked to reset the password for this account.
+
+Open this link within 30 minutes to choose a new password:
+https://cefr-quiz.example.edu/reset-password.html?token=QJSf2NW_chM6iV-CIv0psUf5t8yZnMhQrs3rTnOc-HU
+
+The link works once. If you did not ask for this, ignore this e-mail.
+
+TC-46   PASS  Reset e-mail links to the front end's reset page  ->  https://cefr-quiz.example.edu/reset-password.html?token=…
+
+46/46 passed

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>History · LexiLevel</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body data-page="history">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+
+  <main id="main" class="page container" style="max-width: 820px;">
+
+    <div class="row between">
+      <h1>Your attempts</h1>
+      <a class="btn btn-primary" href="dashboard.html">Take a new test</a>
+    </div>
+
+    <section class="card">
+      <div id="list">
+
+        <p class="empty">Loading your attempts…</p>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="data-h" style="margin-top: 1.25rem;">
+      <h2 id="data-h">Your data</h2>
+      <p class="muted">Download your saved results, or delete your account and everything stored with it.</p>
+      <a class="btn btn-ghost" id="export" href="/api/attempts/export.csv" download>Download my results (CSV)</a>
+
+      <form id="delete-form" novalidate style="margin-top: 1.75rem;">
+        <h3>Delete my account</h3>
+        <p class="muted">This permanently deletes your account, every quiz attempt and every pronunciation result. It cannot be undone.</p>
+        <div class="alert error" id="delete-msg" role="alert" hidden></div>
+        <div class="field">
+          <label for="del-password">Enter your password to confirm</label>
+          <input class="input" id="del-password" name="del-password" type="password" autocomplete="current-password" required>
+          <p class="field-error" id="del-password-error"></p>
+        </div>
+        <div class="field">
+          <label for="del-sure" style="display: flex; gap: .6rem; align-items: flex-start; font-weight: 400;">
+            <input id="del-sure" name="del-sure" type="checkbox" style="width: 20px; height: 20px; margin-top: .2rem; accent-color: var(--bad); flex: none;">
+            <span>I understand that all my data will be deleted.</span>
+          </label>
+          <p class="field-error" id="del-sure-error"></p>
+        </div>
+        <button class="btn btn-ghost" type="submit" style="color: var(--bad); border-color: #f4c7c2;">Delete my account</button>
+      </form>
+    </section>
+
+  </main>
+
+  <script src="js/common.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/attempts-view.js"></script>
+  <script src="js/history.js"></script>
+</body>
+
+</html>

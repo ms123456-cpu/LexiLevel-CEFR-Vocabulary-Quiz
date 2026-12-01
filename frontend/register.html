@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create account · LexiLevel</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body data-page="register">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="auth">
+
+    <aside class="auth-aside">
+      <a class="logo" href="login.html">
+        <span class="logo-mark" aria-hidden="true"></span>LexiLevel
+      </a>
+
+      <div>
+        <h2>Find your English level, one word at a time.</h2>
+        <p>Take a short vocabulary and pronunciation test and see where you sit from A1 to C2.</p>
+      </div>
+
+      <ol data-ladder="3" data-ladder-class="on-teal"></ol>
+    </aside>
+
+    <main id="main" class="auth-main">
+      <div class="auth-card">
+        <a class="logo" href="login.html">
+          <span class="logo-mark" aria-hidden="true"></span>LexiLevel
+        </a>
+
+        <h1>Create your account</h1>
+        <p class="muted">It takes under a minute.</p>
+
+        <form id="register-form" novalidate>
+          <div class="alert error" id="form-msg" role="alert" hidden></div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input class="input" id="email" name="email" type="email" autocomplete="email" required>
+            <p class="field-error" id="email-error"></p>
+          </div>
+
+          <div class="field">
+            <label for="password">Password</label>
+            <input class="input" id="password" name="password" type="password" autocomplete="new-password" required aria-describedby="pw-hint">
+            <p class="muted" id="pw-hint" style="font-size: .875rem; margin: .3rem 0 0;">At least 10 characters, using 3 of: lowercase, uppercase, number, symbol.</p>
+            <p class="field-error" id="password-error"></p>
+          </div>
+
+          <div class="field">
+            <label for="confirm">Confirm password</label>
+            <input class="input" id="confirm" name="confirm" type="password" autocomplete="new-password" required>
+            <p class="field-error" id="confirm-error"></p>
+          </div>
+
+          <div class="field">
+            <label for="privacy" style="display: flex; gap: .6rem; align-items: flex-start; font-weight: 400;">
+              <input id="privacy" name="privacy" type="checkbox" required style="width: 20px; height: 20px; margin-top: .2rem; accent-color: var(--teal); flex: none;">
+              <span>I have read the <a href="privacy.html" target="_blank" rel="noopener">privacy notice</a>. I agree that my email, quiz results and speech-recognition text are stored until I delete my account.</span>
+            </label>
+            <p class="field-error" id="privacy-error"></p>
+          </div>
+
+          <button class="btn btn-primary btn-block" type="submit">Create account</button>
+        </form>
+
+        <p class="auth-foot">Already have an account? <a href="login.html">Log in</a></p>
+      </div>
+    </main>
+
+  </div>
+
+  <script src="js/common.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/register.js"></script>
+</body>
+
+</html>
