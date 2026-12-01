@@ -3,7 +3,7 @@
 Flask + SQLite backend for the CEFR Vocabulary Quiz: registration, login, logout, server-side sessions,
 rate limiting, password reset, per-user results, history, CSV export, account deletion, HTTPS enforcement.
 
-## Verify in 2 minutes (word bank is included in this ZIP)
+## Verify in 2 minutes (word bank is included)
 ```
 pip install -r requirements.txt
 python test_team3.py          # 46 functional + security tests -> prints 46/46 passed, writes test_results.json
